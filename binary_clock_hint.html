@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Radio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .scene {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .radio {
+            width: 300px;
+            height: 180px;
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border-radius: 20px;
+            border: 3px solid #404040;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .radio:hover {
+            transform: scale(1.05);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 1);
+        }
+
+        .radio-top {
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .speaker {
+            width: 60px;
+            height: 60px;
+            background: #0a0a0a;
+            border-radius: 50%;
+            border: 2px solid #333;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 3px;
+            padding: 8px;
+        }
+
+        .speaker-dot {
+            background: #1a1a1a;
+            border-radius: 50%;
+        }
+
+        .antenna {
+            position: absolute;
+            top: -40px;
+            right: 30px;
+            width: 3px;
+            height: 50px;
+            background: linear-gradient(to top, #666, #999);
+            border-radius: 3px;
+        }
+
+        .antenna::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -4px;
+            width: 10px;
+            height: 10px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        .display {
+            width: 90%;
+            height: 50px;
+            background: #0d1117;
+            border: 2px solid #333;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .frequency {
+            color: #00ff00;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .static-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 255, 0, 0.03) 2px,
+                rgba(0, 255, 0, 0.03) 4px
+            );
+            animation: scan 2s linear infinite;
+        }
+
+        .controls {
+            display: flex;
+            gap: 30px;
+        }
+
+        .knob {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, #444, #222);
+            border-radius: 50%;
+            border: 2px solid #555;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .knob:hover {
+            transform: rotate(45deg);
+        }
+
+        .knob::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 12px;
+            background: #999;
+            border-radius: 3px;
+        }
+
+        .power-indicator {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 10px;
+            height: 10px;
+            background: #ff0000;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .power-indicator.on {
+            opacity: 1;
+            animation: pulse 1.5s infinite;
+        }
+
+        .instruction {
+            text-align: center;
+            color: #888;
+            margin-top: 50px;
+            font-size: 18px;
+            animation: fadeInOut 3s infinite;
+        }
+
+        .playing-text {
+            text-align: center;
+            color: #00ff00;
+            margin-top: 50px;
+            font-size: 20px;
+            display: none;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .playing-text.show {
+            display: block;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px #ff0000; }
+            50% { box-shadow: 0 0 20px #ff0000; }
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px #00ff00; }
+            50% { text-shadow: 0 0 25px #00ff00, 0 0 40px #00ff00; }
+        }
+
+        @media (max-width: 768px) {
+            .radio {
+                width: 250px;
+                height: 150px;
+            }
+            .speaker {
+                width: 50px;
+                height: 50px;
+            }
+            .frequency {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <div class="radio" id="radio">
+            <div class="antenna"></div>
+            <div class="power-indicator" id="powerLight"></div>
+            <div class="radio-top">
+                <div class="speaker">
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                    <div class="speaker-dot"></div>
+                </div>
+            </div>
+            <div class="display">
+                <div class="frequency" id="frequency">108.7 FM</div>
+                <div class="static-overlay"></div>
+            </div>
+            <div class="controls">
+                <div class="knob" title="Volume"></div>
+                <div class="knob" title="Tune">                </div>
+            </div>
+        </div>
+        
+        <div class="instruction" id="instruction">Click the radio to turn it on</div>
+        <div class="playing-text" id="playingText">Broadcasting... Listen carefully...</div>
+    </div>
+
+    <script>
+        let isPlaying = false;
+        let audioContext;
+        let currentSound;
+
+        document.getElementById('radio').addEventListener('click', function() {
+            if (!isPlaying) {
+                turnOnRadio();
+            } else {
+                turnOffRadio();
+            }
+        });
+
+        function turnOnRadio() {
+            isPlaying = true;
+            document.getElementById('powerLight').classList.add('on');
+            document.getElementById('instruction').style.display = 'none';
+            document.getElementById('playingText').classList.add('show');
+            
+            // Criar contexto de áudio
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Tocar estática primeiro
+            playStatic();
+            
+            // Depois de 2 segundos, falar a senha
+            setTimeout(() => {
+                speakPassword();
+            }, 2000);
+        }
+
+        function turnOffRadio() {
+            isPlaying = false;
+            document.getElementById('powerLight').classList.remove('on');
+            document.getElementById('instruction').style.display = 'block';
+            document.getElementById('playingText').classList.remove('show');
+            
+            if (audioContext) {
+                audioContext.close();
+            }
+        }
+
+        function playStatic() {
+            const bufferSize = audioContext.sampleRate * 2;
+            const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 0.1 - 0.05;
+            }
+            
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            
+            const gainNode = audioContext.createGain();
+            gainNode.gain.value = 0.1;
+            
+            source.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            source.start();
+            
+            setTimeout(() => {
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            }, 1500);
+        }
+
+        function speakPassword() {
+            const utterance = new SpeechSynthesisUtterance();
+            utterance.text = "M U L T I V E R S E O P E N N E D";
+            utterance.rate = 0.7;
+            utterance.pitch = 0.8;
+            utterance.volume = 1;
+            
+            // Tentar usar uma voz robótica/diferente
+            const voices = speechSynthesis.getVoices();
+            const robotVoice = voices.find(voice => 
+                voice.name.includes('Daniel') || 
+                voice.name.includes('Fred') ||
+                voice.name.includes('Google')
+            );
+            if (robotVoice) {
+                utterance.voice = robotVoice;
+            }
+            
+            utterance.onend = function() {
+                setTimeout(() => {
+                    if (isPlaying) {
+                        speakPassword();
+                    }
+                }, 3000);
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
